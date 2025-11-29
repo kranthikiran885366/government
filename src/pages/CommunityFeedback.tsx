@@ -223,25 +223,29 @@ const CommunityFeedback: React.FC = () => {
             <div className="p-4">
               <Tabs tabs={tabs} />
               
-              <div className="mt-4">
+              <form onSubmit={handleSubmitFeedback} className="mt-4">
                 <textarea
                   className="w-full p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                   placeholder="Share your feedback or concerns..."
                   rows={3}
+                  value={feedbackText}
+                  onChange={(e) => setFeedbackText(e.target.value)}
                 ></textarea>
                 <div className="mt-3 flex justify-between items-center">
                   <div className="text-sm text-slate-500">
                     Share your ideas, suggestions, or concerns with the community
                   </div>
                   <Button
+                    type="submit"
                     variant="primary"
                     size="md"
                     icon={<Send size={16} />}
+                    isLoading={isSubmittingFeedback}
                   >
                     Submit
                   </Button>
                 </div>
-              </div>
+              </form>
             </div>
           </Card>
           
