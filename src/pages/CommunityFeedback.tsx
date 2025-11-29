@@ -33,13 +33,46 @@ const CommunityFeedback: React.FC = () => {
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
   const { addFeedback } = useStore();
   
+  const handleSubmitFeedback = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!feedbackText.trim()) {
+      toast.error('Please write some feedback before submitting');
+      return;
+    }
+
+    setIsSubmittingFeedback(true);
+    try {
+      await addFeedback({
+        content: feedbackText,
+        topic: activeTopic,
+        user: {
+          name: 'Anonymous User',
+          location: 'India',
+          avatar: 'https://images.pexels.com/photos/3762800/pexels-photo-3762800.jpeg?auto=compress&cs=tinysrgb&w=400',
+        },
+        votes: {
+          upvotes: 0,
+          downvotes: 0
+        },
+      });
+
+      toast.success('Thank you for your feedback!');
+      setFeedbackText('');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to submit feedback');
+    } finally {
+      setIsSubmittingFeedback(false);
+    }
+  };
+
   const toggleComment = (id: number) => {
     setComments(prev => ({
       ...prev,
       [id]: !prev[id]
     }));
   };
-  
+
   const handleVote = (id: number, type: 'up' | 'down') => {
     setVotedPosts(prev => {
       // If already voted the same way, remove vote
