@@ -84,18 +84,22 @@ const GovernmentSpending: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <ChartCard title="Monthly Spending Overview" icon={<BarChart3 size={20} />}>
-            <div className="flex items-center justify-center h-full bg-slate-50 rounded">
-              <p className="text-slate-400 text-sm">Bar chart visualization will appear here</p>
-            </div>
+          <ChartCard title="Monthly Spending Overview" icon={<BarChartIcon size={20} />}>
+            <BarChart
+              label="Monthly Spending (₹ Billions)"
+              labels={['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']}
+              data={[185, 195, 210, 220, 235, 250, 225, 215, 230, 245, 260, 280]}
+            />
           </ChartCard>
         </div>
-        
+
         <div>
-          <ChartCard title="Budget Allocation" icon={<PieChart size={20} />}>
-            <div className="flex items-center justify-center h-full bg-slate-50 rounded">
-              <p className="text-slate-400 text-sm">Pie chart visualization will appear here</p>
-            </div>
+          <ChartCard title="Budget Allocation" icon={<PieChartIcon size={20} />}>
+            <PieChart
+              label="Budget Distribution"
+              labels={['Healthcare', 'Education', 'Infrastructure', 'Agriculture', 'Defense', 'Social Welfare', 'Other']}
+              data={[583, 437, 612, 350, 525, 262, 88]}
+            />
           </ChartCard>
         </div>
       </div>
