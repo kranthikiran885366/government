@@ -3,6 +3,8 @@ import { AlertTriangle, Camera, MapPin, Shield, Eye, EyeOff, Send, AlertCircle, 
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Tabs from '../components/ui/Tabs';
+import { useStore } from '../stores/useStore';
+import toast from 'react-hot-toast';
 
 type IssueType = 'corruption' | 'officer' | 'infrastructure' | 'scheme';
 
@@ -10,6 +12,15 @@ const ReportIssues: React.FC = () => {
   const [issueType, setIssueType] = useState<IssueType>('corruption');
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [uploadStatus, setUploadStatus] = useState<'ready' | 'uploading' | 'success' | 'error'>('ready');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    location: '',
+    officerName: '',
+    department: '',
+  });
+  const { addIssue } = useStore();
   
   const tabs = [
     { id: 'corruption', label: 'Corruption', icon: <AlertTriangle size={16} /> },
