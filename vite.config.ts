@@ -4,6 +4,6 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
-    exclude: ['lucide-react', 'webworker-threads', 'natural'],
+    exclude: ['lucide-react', 'webworker-threads', 'natural', 'chart.js', 'react-chartjs-2'],
   },
 });
