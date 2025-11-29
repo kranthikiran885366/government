@@ -259,7 +259,7 @@ const AgriculturePrices: React.FC = () => {
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartCard title="Price Trends - Last 30 Days" icon={<TrendingUp size={20} />} />
+        <ChartCardComponent title="Price Trends - Last 30 Days" icon={<TrendingUp size={20} />} />
         <Card title="Market vs. MSP Comparison">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-slate-50 p-4 rounded-lg">
