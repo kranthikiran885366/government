@@ -304,12 +304,16 @@ const AgriculturePrices: React.FC = () => {
 };
 
 // Helper component for the charts section
-const ChartCard = ({ title, icon }: { title: string, icon?: React.ReactNode }) => {
+const ChartCardComponent = ({ title, icon }: { title: string, icon?: React.ReactNode }) => {
   return (
     <Card title={title} icon={icon}>
-      <div className="flex items-center justify-center h-[300px] bg-slate-50 rounded">
-        <p className="text-slate-400 text-sm">Price trend chart will appear here</p>
-      </div>
+      <LineChart
+        label="Price Trends (₹/quintal)"
+        labels={['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8']}
+        data={[2040, 2120, 2180, 2150, 2220, 2280, 2250, 2320]}
+        borderColor="rgb(34, 197, 94)"
+        backgroundColor="rgba(34, 197, 94, 0.1)"
+      />
     </Card>
   );
 };
