@@ -142,18 +142,26 @@ const Dashboard: React.FC = () => {
           title="Monthly Government Spending Overview"
           icon={<TrendingUp size={20} />}
         >
-          <div className="flex items-center justify-center h-full bg-slate-50 rounded">
-            <p className="text-slate-400 text-sm">Chart visualization will appear here</p>
-          </div>
+          <BarChart
+            label="Spending (₹ Billions)"
+            labels={['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']}
+            data={[235, 245, 260, 280, 295, 310, 285, 275, 290, 305, 320, 340]}
+            backgroundColor="rgba(59, 130, 246, 0.8)"
+            borderColor="rgb(59, 130, 246)"
+          />
         </ChartCard>
-        
+
         <ChartCard
           title="Recent Price Trends for Major Crops"
           icon={<Sprout size={20} />}
         >
-          <div className="flex items-center justify-center h-full bg-slate-50 rounded">
-            <p className="text-slate-400 text-sm">Chart visualization will appear here</p>
-          </div>
+          <LineChart
+            label="Crop Prices (₹/quintal)"
+            labels={['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8']}
+            data={[2040, 2150, 2200, 2180, 2220, 2300, 2280, 2350]}
+            borderColor="rgb(34, 197, 94)"
+            backgroundColor="rgba(34, 197, 94, 0.1)"
+          />
         </ChartCard>
       </div>
 
