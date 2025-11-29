@@ -20,9 +20,9 @@ const GovernmentSpending: React.FC = () => {
   ];
 
   const tabs = [
-    { id: 'overview', label: 'Overview', icon: <BarChart3 size={16} /> },
-    { id: 'departments', label: 'By Department', icon: <PieChart size={16} /> },
-    { id: 'trends', label: 'Spending Trends', icon: <LineChart size={16} /> },
+    { id: 'overview', label: 'Overview', icon: <BarChartIcon size={16} /> },
+    { id: 'departments', label: 'By Department', icon: <PieChartIcon size={16} /> },
+    { id: 'trends', label: 'Spending Trends', icon: <LineChartIcon size={16} /> },
     { id: 'projects', label: 'Projects', icon: <Calendar size={16} /> },
   ];
 
