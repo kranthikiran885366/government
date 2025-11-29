@@ -4,6 +4,7 @@ import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import SearchBar from '../components/ui/SearchBar';
 import Tabs from '../components/ui/Tabs';
+import LineChart from '../components/charts/LineChart';
 
 interface CropPrice {
   id: number;
