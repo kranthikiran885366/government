@@ -1,10 +1,12 @@
 import React from 'react';
-import { DownloadCloud, Filter, BarChart3, PieChart, LineChart, Calendar, Info } from 'lucide-react';
+import { DownloadCloud, Filter, BarChart3 as BarChartIcon, PieChart as PieChartIcon, LineChart as LineChartIcon, Calendar, Info } from 'lucide-react';
 import Card from '../components/ui/Card';
 import ChartCard from '../components/ui/ChartCard';
 import Button from '../components/ui/Button';
 import SearchBar from '../components/ui/SearchBar';
 import Tabs from '../components/ui/Tabs';
+import BarChart from '../components/charts/BarChart';
+import PieChart from '../components/charts/PieChart';
 
 const GovernmentSpending: React.FC = () => {
   const spendingCategories = [
