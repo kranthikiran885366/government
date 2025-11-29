@@ -40,6 +40,53 @@ const ReportIssues: React.FC = () => {
     }, 2000);
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.title || !formData.description) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await addIssue({
+        type: issueType,
+        title: formData.title,
+        description: formData.description,
+        location: formData.location,
+        officerName: formData.officerName,
+        department: formData.department,
+        is_anonymous: isAnonymous,
+        status: 'pending',
+      });
+
+      toast.success('Report submitted successfully! Reference number will be provided.');
+
+      // Reset form
+      setFormData({
+        title: '',
+        description: '',
+        location: '',
+        officerName: '',
+        department: '',
+      });
+      setUploadStatus('ready');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to submit report');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
   const IssueForm = () => {
     switch (issueType) {
       case 'corruption':
