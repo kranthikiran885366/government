@@ -6,6 +6,8 @@ import DataCard from '../components/ui/DataCard';
 import SearchBar from '../components/ui/SearchBar';
 import ChartCard from '../components/ui/ChartCard';
 import Button from '../components/ui/Button';
+import BarChart from '../components/charts/BarChart';
+import LineChart from '../components/charts/LineChart';
 
 interface QuickLinkProps {
   title: string;
