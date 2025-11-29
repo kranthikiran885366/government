@@ -29,6 +29,9 @@ const CommunityFeedback: React.FC = () => {
   const [activeTopic, setActiveTopic] = useState('all');
   const [comments, setComments] = useState<Record<number, boolean>>({});
   const [votedPosts, setVotedPosts] = useState<Record<number, 'up' | 'down' | null>>({});
+  const [feedbackText, setFeedbackText] = useState('');
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+  const { addFeedback } = useStore();
   
   const toggleComment = (id: number) => {
     setComments(prev => ({
