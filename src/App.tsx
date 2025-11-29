@@ -30,19 +30,21 @@ function App() {
   }, []);
 
   return (
-    <Router>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/spending" element={<GovernmentSpending />} />
-          <Route path="/leaders" element={<LeaderPerformance />} />
-          <Route path="/agriculture" element={<AgriculturePrices />} />
-          <Route path="/report" element={<ReportIssues />} />
-          <Route path="/schemes" element={<SchemeDetails />} />
-          <Route path="/community" element={<CommunityFeedback />} />
-        </Routes>
-      </Layout>
-    </Router>
+    <ErrorBoundary>
+      <Router>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/spending" element={<GovernmentSpending />} />
+            <Route path="/leaders" element={<LeaderPerformance />} />
+            <Route path="/agriculture" element={<AgriculturePrices />} />
+            <Route path="/report" element={<ReportIssues />} />
+            <Route path="/schemes" element={<SchemeDetails />} />
+            <Route path="/community" element={<CommunityFeedback />} />
+          </Routes>
+        </Layout>
+      </Router>
+    </ErrorBoundary>
   );
 }
 
