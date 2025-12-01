@@ -35,17 +35,15 @@ function App() {
       <Router>
         <Routes>
           <Route path="/" element={<LandingPage />} />
-          <Layout>
-            <Routes>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/spending" element={<GovernmentSpending />} />
-              <Route path="/leaders" element={<LeaderPerformance />} />
-              <Route path="/agriculture" element={<AgriculturePrices />} />
-              <Route path="/report" element={<ReportIssues />} />
-              <Route path="/schemes" element={<SchemeDetails />} />
-              <Route path="/community" element={<CommunityFeedback />} />
-            </Routes>
-          </Layout>
+          <Route element={<Layout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/spending" element={<GovernmentSpending />} />
+            <Route path="/leaders" element={<LeaderPerformance />} />
+            <Route path="/agriculture" element={<AgriculturePrices />} />
+            <Route path="/report" element={<ReportIssues />} />
+            <Route path="/schemes" element={<SchemeDetails />} />
+            <Route path="/community" element={<CommunityFeedback />} />
+          </Route>
         </Routes>
       </Router>
     </ErrorBoundary>
