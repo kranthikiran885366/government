@@ -109,7 +109,7 @@ const Layout: React.FC = () => {
 
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto bg-slate-50 p-4 md:p-6">
-          {children}
+          <Outlet />
         </main>
       </div>
     </div>
