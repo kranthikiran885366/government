@@ -1,17 +1,13 @@
 import React, { useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
-import { 
-  BarChart3, Users, Sprout, AlertTriangle, 
-  FileText, MessageSquareText, LineChart, Menu, X, Home 
+import { useLocation, Link, Outlet } from 'react-router-dom';
+import {
+  BarChart3, Users, Sprout, AlertTriangle,
+  FileText, MessageSquareText, LineChart, Menu, X, Home
 } from 'lucide-react';
 import Logo from './Logo';
 import UserDropdown from './UserDropdown';
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
-
-const Layout: React.FC<LayoutProps> = ({ children }) => {
+const Layout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
   
