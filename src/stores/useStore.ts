@@ -23,6 +23,8 @@ interface State {
   agriculturePrices: any[];
   issues: any[];
   feedback: any[];
+  notifications: any[];
+  savedSchemes: any[];
   analytics: {
     insights: any;
     loading: boolean;
@@ -43,6 +45,17 @@ interface State {
   voteFeedback: (feedbackId: string, voteType: 'up' | 'down') => Promise<void>;
   predictIssueResolution: (issue: any) => Promise<any>;
   generateReport: () => Promise<any>;
+  exportToCSV: (data: any[], filename: string) => void;
+  exportToPDF: (data: any[], filename: string) => void;
+  predictAgriculturePrice: (commodity: string, days: number) => Promise<any>;
+  addNotification: (notification: any) => void;
+  removeNotification: (id: string) => void;
+  saveScheme: (schemeId: number) => void;
+  removeSavedScheme: (schemeId: number) => void;
+  compareLaders: (leaderIds: string[]) => Promise<any>;
+  uploadEvidence: (issueId: string, file: File) => Promise<string>;
+  createPetition: (petition: any) => Promise<void>;
+  generateHeatmap: () => Promise<any>;
 }
 
 export const useStore = create<State>((set, get) => ({
