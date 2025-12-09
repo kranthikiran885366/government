@@ -11,6 +11,11 @@ import {
   X,
   Home,
   Zap,
+  TrendingUp,
+  Map,
+  Settings,
+  Library,
+  Globe,
 } from 'lucide-react';
 import Logo from './Logo';
 import UserDropdown from './UserDropdown';
