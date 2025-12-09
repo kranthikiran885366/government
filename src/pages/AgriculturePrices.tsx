@@ -1,518 +1,422 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Sprout,
   Filter,
-  DownloadCloud,
   TrendingUp,
   TrendingDown,
   Clock,
-  Info,
   Search,
   AlertTriangle,
   Bell,
-  Zap,
   Target,
-  BarChart3,
   LineChart as LineChartIcon,
-  Eye,
   CheckCircle2,
   AlertCircle,
+  Download,
+  Eye,
 } from 'lucide-react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import SearchBar from '../components/ui/SearchBar';
-import ChartCard from '../components/ui/ChartCard';
 import LineChart from '../components/charts/LineChart';
+import { useStore } from '../stores/useStore';
 
 interface CropPrice {
   id: number;
   name: string;
   category: string;
-  government: number;
-  market: number;
+  msp: number;
+  marketPrice: number;
   unit: string;
   change: number;
   updated: string;
   trend: 'up' | 'down' | 'stable';
-  forecast: number;
-  forecastChange: number;
   volatility: number;
-}
-
-interface PriceAlert {
-  crop: string;
-  type: 'target-reached' | 'price-drop' | 'msp-update';
-  message: string;
-  timestamp: string;
-  severity: 'high' | 'medium' | 'low';
+  region: string;
 }
 
 const AgriculturePrices: React.FC = () => {
+  const { predictAgriculturePrice } = useStore();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
-  const [priceAlerts] = useState<PriceAlert[]>([
-    {
-      crop: 'Paddy',
-      type: 'target-reached',
-      message: 'Target price of ₹2200 reached',
-      timestamp: '2 hours ago',
-      severity: 'high',
-    },
-    {
-      crop: 'Wheat',
-      type: 'msp-update',
-      message: 'MSP expected to increase next month',
-      timestamp: '4 hours ago',
-      severity: 'medium',
-    },
-    {
-      crop: 'Cotton',
-      type: 'price-drop',
-      message: 'Price drop alert: -₹100 in 24hrs',
-      timestamp: '6 hours ago',
-      severity: 'high',
-    },
-  ]);
+  const [predictions, setPredictions] = useState<any>({});
+  const [selectedCrop, setSelectedCrop] = useState<number | null>(null);
 
   const crops: CropPrice[] = [
     {
       id: 1,
       name: 'Paddy (Common)',
       category: 'cereals',
-      government: 2040,
-      market: 2250,
+      msp: 2040,
+      marketPrice: 2250,
       unit: 'quintal',
       change: 2.5,
       updated: '2 hours ago',
       trend: 'up',
-      forecast: 2350,
-      forecastChange: 4.4,
       volatility: 3.2,
+      region: 'All India',
     },
     {
       id: 2,
       name: 'Wheat',
       category: 'cereals',
-      government: 2125,
-      market: 2350,
+      msp: 2125,
+      marketPrice: 2350,
       unit: 'quintal',
       change: 1.2,
-      updated: '4 hours ago',
+      updated: '3 hours ago',
       trend: 'up',
-      forecast: 2400,
-      forecastChange: 2.1,
       volatility: 2.1,
+      region: 'North India',
     },
     {
       id: 3,
-      name: 'Cotton (Medium)',
-      category: 'fibers',
-      government: 6080,
-      market: 6700,
+      name: 'Chick Pea (Desi)',
+      category: 'pulses',
+      msp: 5300,
+      marketPrice: 5800,
       unit: 'quintal',
-      change: -0.8,
-      updated: '1 day ago',
+      change: -1.5,
+      updated: '1 hour ago',
       trend: 'down',
-      forecast: 6500,
-      forecastChange: -3.0,
-      volatility: 4.5,
+      volatility: 4.8,
+      region: 'Central India',
     },
     {
       id: 4,
-      name: 'Soybean',
+      name: 'Cotton',
       category: 'oilseeds',
-      government: 4300,
-      market: 4550,
+      msp: 5815,
+      marketPrice: 6200,
       unit: 'quintal',
-      change: 3.2,
-      updated: '6 hours ago',
-      trend: 'up',
-      forecast: 4700,
-      forecastChange: 3.3,
-      volatility: 2.8,
+      change: 0.8,
+      updated: '4 hours ago',
+      trend: 'stable',
+      volatility: 5.1,
+      region: 'Gujarat, Maharashtra',
     },
     {
       id: 5,
-      name: 'Mustard',
+      name: 'Groundnut',
       category: 'oilseeds',
-      government: 5050,
-      market: 5200,
+      msp: 5850,
+      marketPrice: 6500,
       unit: 'quintal',
-      change: 0,
-      updated: '1 day ago',
-      trend: 'stable',
-      forecast: 5250,
-      forecastChange: 0.96,
-      volatility: 1.5,
+      change: 3.2,
+      updated: '2 hours ago',
+      trend: 'up',
+      volatility: 4.2,
+      region: 'South India',
     },
     {
       id: 6,
-      name: 'Green Chili',
-      category: 'vegetables',
-      government: 0,
-      market: 3500,
+      name: 'Soybean',
+      category: 'oilseeds',
+      msp: 3880,
+      marketPrice: 4200,
       unit: 'quintal',
-      change: -4.3,
-      updated: '3 hours ago',
+      change: -2.1,
+      updated: '5 hours ago',
       trend: 'down',
-      forecast: 3200,
-      forecastChange: -8.6,
-      volatility: 6.2,
-    },
-    {
-      id: 7,
-      name: 'Tur/Arhar Dal',
-      category: 'pulses',
-      government: 6600,
-      market: 7200,
-      unit: 'quintal',
-      change: 5.1,
-      updated: '12 hours ago',
-      trend: 'up',
-      forecast: 7500,
-      forecastChange: 4.2,
-      volatility: 3.8,
-    },
-    {
-      id: 8,
-      name: 'Sugarcane',
-      category: 'cash-crops',
-      government: 315,
-      market: 330,
-      unit: 'quintal',
-      change: 0.5,
-      updated: '2 days ago',
-      trend: 'stable',
-      forecast: 340,
-      forecastChange: 3.0,
-      volatility: 1.2,
+      volatility: 6.5,
+      region: 'Madhya Pradesh',
     },
   ];
 
-  const categories = [
-    { id: 'all', label: 'All Crops' },
-    { id: 'cereals', label: 'Cereals' },
-    { id: 'pulses', label: 'Pulses' },
-    { id: 'oilseeds', label: 'Oilseeds' },
-    { id: 'fibers', label: 'Fibers' },
-    { id: 'vegetables', label: 'Vegetables' },
-    { id: 'cash-crops', label: 'Cash Crops' },
+  const recommendations = [
+    { crop: 'Paddy', action: 'BUY', reason: 'Price trending up, good market demand' },
+    { crop: 'Groundnut', action: 'HOLD', reason: 'Volatile market, wait for stability' },
+    { crop: 'Soybean', action: 'SELL', reason: 'Price declining, recommend selling now' },
+    { crop: 'Wheat', action: 'BUY', reason: 'MSP increase expected soon' },
   ];
 
-  const filteredCrops = activeCategory === 'all'
-    ? crops
-    : crops.filter((crop) => crop.category === activeCategory);
+  const priceAlerts = [
+    {
+      id: 1,
+      crop: 'Paddy',
+      type: 'up',
+      message: 'Price increased by ₹50/quintal in last 24 hours',
+      severity: 'high',
+      time: '2 hours ago',
+    },
+    {
+      id: 2,
+      crop: 'Wheat',
+      type: 'msp',
+      message: 'MSP expected to be revised next month',
+      severity: 'medium',
+      time: '4 hours ago',
+    },
+    {
+      id: 3,
+      crop: 'Soybean',
+      type: 'down',
+      message: 'Price drop alert: -₹100 in last 48hrs',
+      severity: 'high',
+      time: '6 hours ago',
+    },
+  ];
 
-  const getSeverityColor = (severity: string) => {
-    if (severity === 'high') return 'bg-red-50 border-red-200 text-red-800';
-    if (severity === 'medium') return 'bg-yellow-50 border-yellow-200 text-yellow-800';
-    return 'bg-blue-50 border-blue-200 text-blue-800';
-  };
+  useEffect(() => {
+    const loadPredictions = async () => {
+      const newPredictions: any = {};
+      for (const crop of crops) {
+        const pred = await predictAgriculturePrice(crop.name, 30);
+        if (pred) {
+          newPredictions[crop.id] = pred;
+        }
+      }
+      setPredictions(newPredictions);
+    };
+    loadPredictions();
+  }, [predictAgriculturePrice]);
 
-  const getAlertIcon = (severity: string) => {
-    if (severity === 'high') return <AlertTriangle size={16} />;
-    if (severity === 'medium') return <Bell size={16} />;
-    return <Info size={16} />;
+  const filteredCrops = crops.filter(crop => {
+    const matchesSearch = crop.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = activeCategory === 'all' || crop.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const chartData = {
+    labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7', 'Day 8'],
+    datasets: [
+      {
+        label: 'Paddy Market Price',
+        data: [2200, 2215, 2230, 2225, 2240, 2250, 2260, 2280],
+        borderColor: 'rgb(34, 197, 94)',
+        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+        borderWidth: 2,
+        fill: true,
+      },
+    ],
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Agricultural Price Intelligence</h1>
-          <p className="text-slate-600 mt-1">
-            Real-time prices, forecasts, and market analysis for agricultural commodities
-          </p>
+          <h1 className="text-4xl font-bold text-white mb-2">Agriculture & Market Prices</h1>
+          <p className="text-slate-400">MSP comparison, market analysis & price predictions for farmers</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-          <SearchBar
-            placeholder="Search crops..."
-            value={searchQuery}
-            onChange={(value) => setSearchQuery(value)}
-            className="w-full sm:w-64"
-          />
-          <div className="flex gap-2">
-            <Button variant="outline" size="md" icon={<Filter size={18} />}>
-              Filter
-            </Button>
-            <Button variant="primary" size="md" icon={<DownloadCloud size={18} />}>
-              Export Data
-            </Button>
-          </div>
-        </div>
+        <Button icon={<Download size={18} />}>
+          Export Prices
+        </Button>
+      </div>
+
+      {/* Key Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card>
+          <p className="text-slate-400 text-sm mb-2">Avg Market Price</p>
+          <p className="text-3xl font-bold text-green-400">₹2,875</p>
+          <p className="text-xs text-slate-500 mt-2">Across tracked commodities</p>
+        </Card>
+        <Card>
+          <p className="text-slate-400 text-sm mb-2">Best Price Commodity</p>
+          <p className="text-3xl font-bold text-blue-400">Groundnut</p>
+          <p className="text-xs text-slate-500 mt-2">₹6,500/quintal</p>
+        </Card>
+        <Card>
+          <p className="text-slate-400 text-sm mb-2">Highest Volatility</p>
+          <p className="text-3xl font-bold text-orange-400">Soybean</p>
+          <p className="text-xs text-slate-500 mt-2">6.5% volatility</p>
+        </Card>
       </div>
 
       {/* Price Alerts */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {priceAlerts.map((alert, index) => (
-          <div key={index} className={`p-4 rounded-lg border ${getSeverityColor(alert.severity)} flex items-start`}>
-            <div className="mr-3 flex-shrink-0 mt-0.5">{getAlertIcon(alert.severity)}</div>
-            <div className="flex-grow">
-              <p className="font-medium text-sm">{alert.crop}</p>
-              <p className="text-sm mt-1">{alert.message}</p>
-              <p className="text-xs mt-2 opacity-75">{alert.timestamp}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Market Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card>
-          <p className="text-xs text-slate-600 font-medium">Avg Market Price</p>
-          <p className="text-2xl font-bold text-slate-900 mt-2">₹4,823</p>
-          <p className="text-xs text-green-600 font-medium mt-2 flex items-center">
-            <TrendingUp size={12} className="mr-1" /> +1.8% vs yesterday
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs text-slate-600 font-medium">MSP Average</p>
-          <p className="text-2xl font-bold text-slate-900 mt-2">₹4,424</p>
-          <p className="text-xs text-blue-600 font-medium mt-2 flex items-center">
-            <Eye size={12} className="mr-1" /> Government rate
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs text-slate-600 font-medium">Price Spread</p>
-          <p className="text-2xl font-bold text-emerald-600 mt-2">₹399</p>
-          <p className="text-xs text-slate-600 mt-2">Market advantage for farmers</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-slate-600 font-medium">Market Volatility</p>
-          <p className="text-2xl font-bold text-slate-900 mt-2">3.4%</p>
-          <p className="text-xs text-yellow-600 font-medium mt-2 flex items-center">
-            <Zap size={12} className="mr-1" /> Moderate volatility
-          </p>
-        </Card>
-      </div>
-
-      {/* Category Filter */}
-      <div className="flex overflow-x-auto py-2 -mx-4 px-4 scrollbar-hide">
-        <div className="flex space-x-2">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              className={`px-4 py-2 text-sm rounded-full whitespace-nowrap transition-colors ${
-                activeCategory === category.id
-                  ? 'bg-emerald-100 text-emerald-800 font-medium'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+      <Card>
+        <div className="flex items-center space-x-2 mb-6">
+          <Bell size={24} className="text-yellow-400" />
+          <h2 className="text-2xl font-bold text-white">Market Alerts</h2>
+        </div>
+        <div className="space-y-3">
+          {priceAlerts.map((alert) => (
+            <div
+              key={alert.id}
+              className={`p-4 rounded-lg border-l-4 flex items-start justify-between ${
+                alert.severity === 'high'
+                  ? 'bg-red-900/20 border-red-500'
+                  : 'bg-yellow-900/20 border-yellow-500'
               }`}
-              onClick={() => setActiveCategory(category.id)}
             >
-              {category.label}
-            </button>
+              <div>
+                <h3 className="font-semibold text-white">{alert.crop}</h3>
+                <p className="text-slate-400 text-sm mt-1">{alert.message}</p>
+                <p className="text-xs text-slate-500 mt-2">{alert.time}</p>
+              </div>
+              {alert.type === 'up' && <TrendingUp className="text-green-400" size={20} />}
+              {alert.type === 'down' && <TrendingDown className="text-red-400" size={20} />}
+              {alert.type === 'msp' && <Target className="text-blue-400" size={20} />}
+            </div>
           ))}
         </div>
-      </div>
+      </Card>
 
-      {/* Info Section */}
-      <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-100 flex items-start">
-        <Info size={20} className="text-emerald-600 mt-0.5 mr-3 flex-shrink-0" />
-        <div>
-          <h3 className="font-medium text-emerald-900">About MSP and Market Prices</h3>
-          <p className="text-sm text-emerald-800 mt-1">
-            The Minimum Support Price (MSP) is the rate at which the government buys crops. Market prices
-            represent current trading values. Comparing these helps farmers decide where to sell for best returns.
-            Our forecasts use AI-powered price prediction models based on historical trends.
-          </p>
+      {/* Filters */}
+      <Card>
+        <div className="flex flex-col md:flex-row gap-4 items-end">
+          <div className="flex-1">
+            <label className="block text-white text-sm font-medium mb-2">Search Commodity</label>
+            <SearchBar
+              placeholder="Search by crop name..."
+              value={searchQuery}
+              onChange={setSearchQuery}
+            />
+          </div>
+          <div>
+            <label className="block text-white text-sm font-medium mb-2">Category</label>
+            <select
+              value={activeCategory}
+              onChange={(e) => setActiveCategory(e.target.value)}
+              className="bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none"
+            >
+              <option value="all">All Crops</option>
+              <option value="cereals">Cereals</option>
+              <option value="pulses">Pulses</option>
+              <option value="oilseeds">Oilseeds</option>
+            </select>
+          </div>
         </div>
-      </div>
+      </Card>
 
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartCard
-          title="Price Trends - Last 30 Days"
-          subtitle="Historical price movements for major crops"
-          icon={<LineChartIcon size={20} />}
-        >
-          <LineChart
-            label="Price Trends (₹/quintal)"
-            labels={['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8']}
-            data={[2040, 2120, 2180, 2150, 2220, 2280, 2250, 2320]}
-            borderColor="rgb(34, 197, 94)"
-            backgroundColor="rgba(34, 197, 94, 0.1)"
-          />
-        </ChartCard>
-
-        <ChartCard
-          title="Price Forecast - Next 30 Days"
-          subtitle="AI-powered price predictions"
-          icon={<Target size={20} />}
-        >
-          <LineChart
-            label="Forecasted Price (₹/quintal)"
-            labels={['Day 5', 'Day 10', 'Day 15', 'Day 20', 'Day 25', 'Day 30']}
-            data={[2350, 2400, 2450, 2480, 2520, 2580]}
-            borderColor="rgb(59, 130, 246)"
-            backgroundColor="rgba(59, 130, 246, 0.1)"
-          />
-        </ChartCard>
-      </div>
-
-      {/* Price Comparison & Recommendations */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card title="Market vs. MSP Comparison">
-          <div className="space-y-4">
-            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-              <h4 className="font-medium text-green-900 mb-2">Favorable for Farmers</h4>
-              <ul className="space-y-2 text-sm text-green-800">
-                <li className="flex items-start">
-                  <CheckCircle2 size={16} className="mr-2 flex-shrink-0 mt-0.5" />
-                  <span>Paddy: Market price ₹210 above MSP (+10.3%)</span>
-                </li>
-                <li className="flex items-start">
-                  <CheckCircle2 size={16} className="mr-2 flex-shrink-0 mt-0.5" />
-                  <span>Tur Dal: Market price ₹600 above MSP (+9.1%)</span>
-                </li>
-                <li className="flex items-start">
-                  <CheckCircle2 size={16} className="mr-2 flex-shrink-0 mt-0.5" />
-                  <span>Soybean: Market price ₹250 above MSP (+5.8%)</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-red-50 p-4 rounded-lg border border-red-200">
-              <h4 className="font-medium text-red-900 mb-2">Caution Area</h4>
-              <ul className="space-y-2 text-sm text-red-800">
-                <li className="flex items-start">
-                  <AlertCircle size={16} className="mr-2 flex-shrink-0 mt-0.5" />
-                  <span>Green Chili: High volatility (6.2%), prices trending down</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </Card>
-
-        <Card title="Trading Recommendations">
-          <div className="space-y-4">
-            {[
-              { action: 'HOLD/SELL SOON', crop: 'Paddy', reason: 'Already at favorable price', icon: '📈', color: 'bg-green-100' },
-              { action: 'ACCUMULATE', crop: 'Wheat', reason: 'Strong upward forecast', icon: '🎯', color: 'bg-blue-100' },
-              { action: 'WAIT', crop: 'Cotton', reason: 'Downtrend, wait for reversal', icon: '⏳', color: 'bg-yellow-100' },
-              { action: 'CAUTION', crop: 'Green Chili', reason: 'High volatility risk', icon: '⚠️', color: 'bg-red-100' },
-            ].map((rec, index) => (
-              <div key={index} className={`p-3 rounded-lg ${rec.color}`}>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="font-medium text-sm text-slate-900">{rec.crop}</p>
-                    <p className="text-xs text-slate-700 mt-1">{rec.reason}</p>
-                  </div>
-                  <span className="text-lg">{rec.icon}</span>
-                </div>
-                <div className="mt-2 inline-block px-2 py-1 bg-white rounded text-xs font-medium text-slate-900">
-                  {rec.action}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      {/* Crop Prices Table */}
-      <Card title="Detailed Crop Prices & Forecasts">
+      {/* Price Comparison Table */}
+      <Card>
+        <h2 className="text-2xl font-bold text-white mb-6">MSP vs Market Price Comparison</h2>
         <div className="overflow-x-auto">
-          <table className="min-w-full">
+          <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50 text-left">
-                <th className="px-4 py-3 text-sm font-medium text-slate-600">Crop</th>
-                <th className="px-4 py-3 text-sm font-medium text-slate-600">MSP</th>
-                <th className="px-4 py-3 text-sm font-medium text-slate-600">Market Price</th>
-                <th className="px-4 py-3 text-sm font-medium text-slate-600">Spread</th>
-                <th className="px-4 py-3 text-sm font-medium text-slate-600">24h Change</th>
-                <th className="px-4 py-3 text-sm font-medium text-slate-600">Forecast</th>
-                <th className="px-4 py-3 text-sm font-medium text-slate-600">Volatility</th>
-                <th className="px-4 py-3 text-sm font-medium text-slate-600">Updated</th>
+              <tr className="border-b border-slate-700">
+                <th className="text-left py-3 px-4 text-slate-400 font-semibold">Commodity</th>
+                <th className="text-left py-3 px-4 text-slate-400 font-semibold">MSP</th>
+                <th className="text-left py-3 px-4 text-slate-400 font-semibold">Market Price</th>
+                <th className="text-left py-3 px-4 text-slate-400 font-semibold">Difference</th>
+                <th className="text-left py-3 px-4 text-slate-400 font-semibold">24h Change</th>
+                <th className="text-left py-3 px-4 text-slate-400 font-semibold">Volatility</th>
+                <th className="text-left py-3 px-4 text-slate-400 font-semibold">Prediction</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
-              {filteredCrops.map((crop) => (
-                <tr key={crop.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-4 py-3">
-                    <div>
-                      <p className="text-sm font-medium text-slate-900">{crop.name}</p>
-                      <p className="text-xs text-slate-500 capitalize">{crop.category}</p>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-sm font-semibold text-slate-900">
-                    {crop.government ? `₹${crop.government.toLocaleString()}` : 'Not set'}
-                  </td>
-                  <td className="px-4 py-3 text-sm font-semibold text-slate-900">
-                    ₹{crop.market.toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    {crop.government ? (
-                      <span className={`font-medium ${crop.market > crop.government ? 'text-green-600' : 'text-red-600'}`}>
-                        {crop.market > crop.government ? '+' : ''}
-                        {Math.round(((crop.market - crop.government) / crop.government) * 100)}%
-                      </span>
-                    ) : (
-                      <span className="text-slate-500">N/A</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center">
+            <tbody>
+              {filteredCrops.map((crop) => {
+                const prediction = predictions[crop.id];
+                const difference = crop.marketPrice - crop.msp;
+                return (
+                  <tr
+                    key={crop.id}
+                    className="border-b border-slate-700/50 hover:bg-slate-800/50 cursor-pointer"
+                    onClick={() => setSelectedCrop(selectedCrop === crop.id ? null : crop.id)}
+                  >
+                    <td className="py-3 px-4 text-white font-medium">{crop.name}</td>
+                    <td className="py-3 px-4 text-slate-300">₹{crop.msp}</td>
+                    <td className="py-3 px-4 text-slate-300">₹{crop.marketPrice}</td>
+                    <td className={`py-3 px-4 font-semibold ${difference > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                      ₹{difference > 0 ? '+' : ''}{difference}
+                    </td>
+                    <td className="py-3 px-4">
                       {crop.trend === 'up' ? (
-                        <TrendingUp size={16} className="text-green-600 mr-1" />
+                        <span className="text-green-400 flex items-center">
+                          <TrendingUp size={14} className="mr-1" />
+                          +{crop.change}%
+                        </span>
                       ) : crop.trend === 'down' ? (
-                        <TrendingDown size={16} className="text-red-600 mr-1" />
+                        <span className="text-red-400 flex items-center">
+                          <TrendingDown size={14} className="mr-1" />
+                          {crop.change}%
+                        </span>
                       ) : (
-                        <span className="w-4 h-0.5 bg-slate-400 mr-1"></span>
+                        <span className="text-slate-400">-{crop.change}%</span>
                       )}
-                      <span
-                        className={`text-sm font-medium ${
-                          crop.trend === 'up'
-                            ? 'text-green-600'
-                            : crop.trend === 'down'
-                            ? 'text-red-600'
-                            : 'text-slate-500'
-                        }`}
-                      >
-                        {crop.trend === 'stable' ? 'Stable' : `${crop.change > 0 ? '+' : ''}${crop.change}%`}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    <div className="flex items-center">
-                      <span className="font-semibold text-slate-900">₹{crop.forecast.toLocaleString()}</span>
-                      <span className={`ml-2 text-xs font-medium ${crop.forecastChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {crop.forecastChange >= 0 ? '+' : ''}{crop.forecastChange.toFixed(1)}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    <div className={`inline-block px-2 py-1 rounded ${
-                      crop.volatility > 4 ? 'bg-red-100 text-red-700' :
-                      crop.volatility > 2 ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-green-100 text-green-700'
-                    }`}>
-                      {crop.volatility.toFixed(1)}%
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate-500 flex items-center">
-                    <Clock size={14} className="mr-1" />
-                    {crop.updated}
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="py-3 px-4 text-slate-300">{crop.volatility}%</td>
+                    <td className="py-3 px-4">
+                      {prediction ? (
+                        <span className="text-blue-400 font-medium">
+                          ₹{prediction.predictedPrice}
+                          <span className="text-xs text-slate-400 ml-1">
+                            ({prediction.trend === 'up' ? '+' : '-'}{Math.abs(prediction.predictedPrice - crop.marketPrice)})
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-slate-500">Loading...</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </Card>
 
-      {/* API Note */}
-      <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 flex items-start">
-        <AlertCircle size={20} className="text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
-        <div>
-          <h3 className="font-medium text-blue-900">Real-time Price Updates</h3>
-          <p className="text-sm text-blue-800 mt-1">
-            Prices are updated every 6 hours from official government market platforms. Forecasts are generated
-            using machine learning models trained on 5 years of historical data. Alert notifications are sent
-            when significant price movements occur. Subscribe to price alerts for specific crops to stay informed.
-          </p>
+      {selectedCrop && (
+        <Card>
+          <h2 className="text-2xl font-bold text-white mb-6">
+            {filteredCrops.find(c => c.id === selectedCrop)?.name} - 8 Day Trend
+          </h2>
+          <LineChart data={chartData} />
+        </Card>
+      )}
+
+      {/* AI Recommendations */}
+      <Card>
+        <h2 className="text-2xl font-bold text-white mb-6">AI-Powered Farming Recommendations</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {recommendations.map((rec, index) => (
+            <div
+              key={index}
+              className={`p-4 rounded-lg border border-slate-700 ${
+                rec.action === 'BUY'
+                  ? 'bg-green-900/20'
+                  : rec.action === 'SELL'
+                  ? 'bg-red-900/20'
+                  : 'bg-yellow-900/20'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-lg font-semibold text-white">{rec.crop}</h3>
+                <span
+                  className={`px-3 py-1 rounded-full text-sm font-bold ${
+                    rec.action === 'BUY'
+                      ? 'bg-green-600 text-white'
+                      : rec.action === 'SELL'
+                      ? 'bg-red-600 text-white'
+                      : 'bg-yellow-600 text-white'
+                  }`}
+                >
+                  {rec.action}
+                </span>
+              </div>
+              <p className="text-slate-400 text-sm">{rec.reason}</p>
+            </div>
+          ))}
         </div>
-      </div>
+      </Card>
+
+      {/* Regional Price Differences */}
+      <Card>
+        <h2 className="text-2xl font-bold text-white mb-6">Regional Price Variations</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredCrops.slice(0, 4).map((crop) => (
+            <div key={crop.id} className="p-4 bg-slate-800/50 rounded-lg">
+              <h3 className="text-white font-semibold mb-3">{crop.name}</h3>
+              <p className="text-slate-400 text-sm mb-3">Region: {crop.region}</p>
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Highest:</span>
+                  <span className="text-blue-400 font-semibold">₹{crop.marketPrice + 200}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Average:</span>
+                  <span className="text-slate-300 font-semibold">₹{crop.marketPrice}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Lowest:</span>
+                  <span className="text-orange-400 font-semibold">₹{crop.marketPrice - 150}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 };
