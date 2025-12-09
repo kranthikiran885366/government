@@ -65,6 +65,8 @@ export const useStore = create<State>((set, get) => ({
   agriculturePrices: [],
   issues: [],
   feedback: [],
+  notifications: [],
+  savedSchemes: [],
   analytics: {
     insights: null,
     loading: false
