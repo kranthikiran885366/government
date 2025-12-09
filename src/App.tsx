@@ -10,6 +10,10 @@ import AgriculturePrices from './pages/AgriculturePrices';
 import ReportIssues from './pages/ReportIssues';
 import SchemeDetails from './pages/SchemeDetails';
 import CommunityFeedback from './pages/CommunityFeedback';
+import Analytics from './pages/Analytics';
+import Maps from './pages/Maps';
+import InformationLibrary from './pages/InformationLibrary';
+import AdminPanel from './pages/AdminPanel';
 import { useStore } from './stores/useStore';
 import './styles/animations.css';
 
