@@ -47,6 +47,10 @@ function App() {
             <Route path="/report" element={<ReportIssues />} />
             <Route path="/schemes" element={<SchemeDetails />} />
             <Route path="/community" element={<CommunityFeedback />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/maps" element={<Maps />} />
+            <Route path="/library" element={<InformationLibrary />} />
+            <Route path="/admin" element={<AdminPanel />} />
           </Route>
         </Routes>
       </Router>
