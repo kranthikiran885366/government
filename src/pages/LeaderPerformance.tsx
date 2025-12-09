@@ -2,485 +2,471 @@ import React, { useState } from 'react';
 import {
   Users,
   Filter,
-  Search,
   MapPin,
-  ExternalLink,
   Award,
   MessageSquare,
   ThumbsUp,
   ThumbsDown,
   TrendingUp,
   TrendingDown,
-  Gauge,
-  BarChart3,
   Download,
   Zap,
   CheckCircle2,
+  BarChart3,
+  Calendar,
+  Share2,
 } from 'lucide-react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import SearchBar from '../components/ui/SearchBar';
 import Tabs from '../components/ui/Tabs';
-import ChartCard from '../components/ui/ChartCard';
-import LineChart from '../components/charts/LineChart';
+import { useStore } from '../stores/useStore';
 
 interface Leader {
-  id: number;
+  id: string;
   name: string;
   position: string;
   constituency: string;
   party: string;
-  image: string;
   rating: number;
   attendanceRate: number;
   billsProposed: number;
-  promises: {
-    kept: number;
-    total: number;
-  };
-  workingDaysAttended: number;
   billsPassed: number;
-  questions: number;
+  promisesKept: number;
+  promisesTotal: number;
   sentiment: number;
   trend: number;
 }
 
 const LeaderPerformance: React.FC = () => {
-  const [viewType, setViewType] = useState<'grid' | 'list'>('grid');
-  const [sortBy, setSortBy] = useState<'rating' | 'attendance' | 'promises'>('rating');
+  const { compareLaders } = useStore();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedLeaders, setSelectedLeaders] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState('rating');
 
   const leaders: Leader[] = [
     {
-      id: 1,
+      id: '1',
       name: 'Amita Patel',
       position: 'Member of Parliament',
       constituency: 'Central Delhi',
       party: 'National Democratic Party',
-      image: 'https://images.pexels.com/photos/3762800/pexels-photo-3762800.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
       rating: 4.2,
       attendanceRate: 87,
       billsProposed: 12,
       billsPassed: 8,
-      workingDaysAttended: 145,
-      questions: 42,
-      promises: {
-        kept: 8,
-        total: 15,
-      },
+      promisesKept: 8,
+      promisesTotal: 15,
       sentiment: 72,
       trend: 2.5,
     },
     {
-      id: 2,
+      id: '2',
       name: 'Raj Kumar Singh',
       position: 'Member of Legislative Assembly',
       constituency: 'Jaipur East',
       party: 'Progressive Alliance',
-      image: 'https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
       rating: 3.8,
       attendanceRate: 92,
       billsProposed: 8,
       billsPassed: 6,
-      workingDaysAttended: 153,
-      questions: 28,
-      promises: {
-        kept: 6,
-        total: 12,
-      },
+      promisesKept: 6,
+      promisesTotal: 12,
       sentiment: 65,
       trend: 1.2,
     },
     {
-      id: 3,
+      id: '3',
       name: 'Vikram Reddy',
       position: 'Member of Parliament',
       constituency: 'Bangalore South',
       party: "People's Union",
-      image: 'https://images.pexels.com/photos/1043474/pexels-photo-1043474.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
       rating: 4.5,
       attendanceRate: 95,
       billsProposed: 15,
       billsPassed: 11,
-      workingDaysAttended: 158,
-      questions: 58,
-      promises: {
-        kept: 11,
-        total: 14,
-      },
-      sentiment: 85,
-      trend: 3.8,
+      promisesKept: 11,
+      promisesTotal: 14,
+      sentiment: 78,
+      trend: 3.2,
     },
     {
-      id: 4,
+      id: '4',
       name: 'Priya Sharma',
-      position: 'Member of Legislative Assembly',
-      constituency: 'Ahmadabad North',
-      party: 'National Democratic Party',
-      image: 'https://images.pexels.com/photos/3796217/pexels-photo-3796217.jpeg?auto=compress&cs=tinysrgb&w=400',
-      rating: 3.6,
+      position: 'State Minister',
+      constituency: 'Mumbai North',
+      party: 'United Front',
+      rating: 3.5,
       attendanceRate: 78,
       billsProposed: 6,
       billsPassed: 4,
-      workingDaysAttended: 130,
-      questions: 15,
-      promises: {
-        kept: 5,
-        total: 10,
-      },
-      sentiment: 58,
+      promisesKept: 4,
+      promisesTotal: 10,
+      sentiment: 55,
       trend: -1.5,
     },
   ];
 
-  const tabs = [
-    { id: 'all', label: 'All Leaders', icon: <Users size={16} /> },
-    { id: 'mp', label: 'Parliament Members', icon: null },
-    { id: 'mla', label: 'Assembly Members', icon: null },
-    { id: 'analytics', label: 'Analytics', icon: null },
+  const comments = [
+    {
+      id: 1,
+      author: 'Citizen Voice',
+      leaderId: '1',
+      text: 'Good work on healthcare initiatives. Hope to see more action on education.',
+      rating: 5,
+      likes: 234,
+      date: '2 days ago',
+    },
+    {
+      id: 2,
+      author: 'Local Activist',
+      leaderId: '1',
+      text: 'Attendance is good but bills passed seem low. Need better legislative work.',
+      rating: 3,
+      likes: 156,
+      date: '1 week ago',
+    },
+    {
+      id: 3,
+      author: 'Community Member',
+      leaderId: '3',
+      text: 'Excellent performance! Highest rated leader in the constituency. Keep it up!',
+      rating: 5,
+      likes: 512,
+      date: '3 days ago',
+    },
   ];
 
-  const sortedLeaders = [...leaders].sort((a, b) => {
-    if (sortBy === 'rating') return b.rating - a.rating;
-    if (sortBy === 'attendance') return b.attendanceRate - a.attendanceRate;
-    return (b.promises.kept / b.promises.total) - (a.promises.kept / a.promises.total);
-  });
+  const tabs = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'comparison', label: 'Compare Leaders' },
+    { id: 'performance', label: 'Performance Metrics' },
+    { id: 'comments', label: 'Public Feedback' },
+  ];
 
-  const Rating = ({ value }: { value: number }) => {
-    const getColor = (rating: number) => {
-      if (rating >= 4) return 'text-green-500';
-      if (rating >= 3) return 'text-yellow-500';
-      return 'text-red-500';
+  const filteredLeaders = leaders
+    .filter(leader => leader.name.toLowerCase().includes(searchQuery.toLowerCase()))
+    .sort((a: any, b: any) => {
+      if (sortBy === 'rating') return b.rating - a.rating;
+      if (sortBy === 'attendance') return b.attendanceRate - a.attendanceRate;
+      return (b.promisesKept / b.promisesTotal) - (a.promisesKept / a.promisesTotal);
+    });
+
+  const handleDownloadReport = (leaderId: string) => {
+    const leader = leaders.find(l => l.id === leaderId);
+    const report = {
+      name: leader?.name,
+      position: leader?.position,
+      constituency: leader?.constituency,
+      party: leader?.party,
+      rating: leader?.rating,
+      attendance: leader?.attendanceRate,
+      billsProposed: leader?.billsProposed,
+      billsPassed: leader?.billsPassed,
+      promisesKept: leader?.promisesKept,
+      promisesTotal: leader?.promisesTotal,
+      generatedDate: new Date().toLocaleDateString(),
     };
-
-    return (
-      <div className="flex items-center">
-        <span className={`text-lg font-bold ${getColor(value)}`}>{value.toFixed(1)}</span>
-        <div className="flex ml-2">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <svg
-              key={star}
-              className={`w-4 h-4 ${star <= Math.round(value) ? getColor(value) : 'text-gray-300'}`}
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
-          ))}
-        </div>
-      </div>
-    );
+    
+    const element = document.createElement('a');
+    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(JSON.stringify(report, null, 2)));
+    element.setAttribute('download', `${leader?.name}-report.json`);
+    element.style.display = 'none';
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
   };
 
-  const PerformanceMetrics = ({ leader }: { leader: Leader }) => (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-      <div className="bg-blue-50 p-2 rounded">
-        <p className="text-xs text-slate-600">Attendance</p>
-        <p className="font-bold text-slate-900">{leader.attendanceRate}%</p>
-      </div>
-      <div className="bg-green-50 p-2 rounded">
-        <p className="text-xs text-slate-600">Bills Passed</p>
-        <p className="font-bold text-slate-900">{leader.billsPassed}</p>
-      </div>
-      <div className="bg-purple-50 p-2 rounded">
-        <p className="text-xs text-slate-600">Questions</p>
-        <p className="font-bold text-slate-900">{leader.questions}</p>
-      </div>
-      <div className="bg-orange-50 p-2 rounded">
-        <p className="text-xs text-slate-600">Sentiment</p>
-        <p className="font-bold text-slate-900">{leader.sentiment}%</p>
-      </div>
-    </div>
-  );
-
-  const LeaderGridCard = ({ leader }: { leader: Leader }) => {
-    return (
-      <Card className="transition-all duration-300 hover:shadow-md hover:translate-y-[-2px]">
-        <div className="flex flex-col items-center text-center p-2">
-          <div className="relative mb-3 w-24 h-24 rounded-full overflow-hidden border-4 border-slate-200">
-            <img
-              src={leader.image}
-              alt={leader.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <h3 className="font-semibold text-slate-900">{leader.name}</h3>
-          <p className="text-xs text-slate-500">{leader.position}</p>
-          <div className="flex items-center mt-1 text-xs text-slate-500 justify-center">
-            <MapPin size={12} className="mr-1" />
-            {leader.constituency}
-          </div>
-          <p className="text-xs text-slate-500 mt-1">{leader.party}</p>
-
-          <div className="my-4">
-            <Rating value={leader.rating} />
-          </div>
-
-          <PerformanceMetrics leader={leader} />
-
-          <div className="mt-4 pt-4 border-t border-slate-200 w-full">
-            <div className="mb-3">
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-slate-600">Promises Kept</span>
-                <span className="font-bold text-slate-900">{leader.promises.kept}/{leader.promises.total}</span>
-              </div>
-              <div className="w-full bg-slate-200 rounded-full h-2">
-                <div
-                  className="bg-green-600 h-2 rounded-full"
-                  style={{
-                    width: `${(leader.promises.kept / leader.promises.total) * 100}%`,
-                  }}
-                ></div>
-              </div>
-            </div>
-
-            <div className={`flex items-center text-xs font-medium mb-3 ${
-              leader.trend >= 0 ? 'text-green-600' : 'text-red-600'
-            }`}>
-              {leader.trend >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-              <span className="ml-1">{Math.abs(leader.trend)}% vs last quarter</span>
-            </div>
-          </div>
-
-          <div className="mt-4 w-full">
-            <Button variant="outline" size="sm" className="w-full">
-              View Full Profile
-            </Button>
-          </div>
-        </div>
-      </Card>
-    );
-  };
-
-  const LeaderListItem = ({ leader }: { leader: Leader }) => {
-    return (
-      <Card className="transition-all duration-300 hover:shadow-md">
-        <div className="flex items-start p-4 gap-4">
-          <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-slate-200 flex-shrink-0">
-            <img
-              src={leader.image}
-              alt={leader.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-
-          <div className="flex-grow">
-            <div className="flex justify-between items-start mb-2">
-              <div>
-                <h3 className="font-semibold text-slate-900">{leader.name}</h3>
-                <p className="text-sm text-slate-500">{leader.position}</p>
-                <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
-                  <MapPin size={12} />
-                  <span>{leader.constituency}</span>
-                  <span>•</span>
-                  <span>{leader.party}</span>
-                </div>
-              </div>
-              <div className="text-right">
-                <Rating value={leader.rating} />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 my-4">
-              <div>
-                <p className="text-xs text-slate-600">Attendance</p>
-                <p className="font-bold text-slate-900">{leader.attendanceRate}%</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-600">Bills Proposed</p>
-                <p className="font-bold text-slate-900">{leader.billsProposed}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-600">Passed</p>
-                <p className="font-bold text-slate-900">{leader.billsPassed}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-600">Questions</p>
-                <p className="font-bold text-slate-900">{leader.questions}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-600">Promises</p>
-                <p className="font-bold text-slate-900">{leader.promises.kept}/{leader.promises.total}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center">
-                  <div className="w-24 bg-slate-200 rounded-full h-2 mr-2">
-                    <div
-                      className="bg-green-600 h-2 rounded-full"
-                      style={{
-                        width: `${(leader.promises.kept / leader.promises.total) * 100}%`,
-                      }}
-                    ></div>
-                  </div>
-                  <span className="text-xs text-slate-600">Promises</span>
-                </div>
-              </div>
-              <div className={`flex items-center gap-1 text-xs font-medium ${
-                leader.trend >= 0 ? 'text-green-600' : 'text-red-600'
-              }`}>
-                {leader.trend >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-                <span>{Math.abs(leader.trend)}%</span>
-              </div>
-              <Button variant="outline" size="sm" icon={<ExternalLink size={14} />}>
-                Profile
-              </Button>
-            </div>
-          </div>
-        </div>
-      </Card>
-    );
+  const handleCompare = async () => {
+    if (selectedLeaders.length >= 2) {
+      const comparison = await compareLaders(selectedLeaders);
+      console.log('Comparison:', comparison);
+    }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Leader Performance Analytics</h1>
-          <p className="text-slate-600 mt-1">
-            Monitor and evaluate elected representatives with comprehensive metrics
-          </p>
+          <h1 className="text-4xl font-bold text-white mb-2">Leader Performance & Tracking</h1>
+          <p className="text-slate-400">Monitor elected officials and their accountability</p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-          <SearchBar
-            placeholder="Search by name or constituency..."
-            className="w-full sm:w-64"
-          />
-          <div className="flex gap-2">
+      </div>
+
+      {/* Search and Filter */}
+      <Card>
+        <div className="flex flex-col md:flex-row gap-4 items-end">
+          <div className="flex-1">
+            <label className="block text-white text-sm font-medium mb-2">Search Leaders</label>
+            <SearchBar
+              placeholder="Search by name, position, or constituency..."
+              value={searchQuery}
+              onChange={setSearchQuery}
+            />
+          </div>
+          <div>
+            <label className="block text-white text-sm font-medium mb-2">Sort By</label>
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              onChange={(e) => setSortBy(e.target.value)}
+              className="bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none"
             >
-              <option value="rating">Sort by Rating</option>
-              <option value="attendance">Sort by Attendance</option>
-              <option value="promises">Sort by Promises</option>
+              <option value="rating">Rating (Highest)</option>
+              <option value="attendance">Attendance (Highest)</option>
+              <option value="promises">Promises Kept</option>
             </select>
-            <Button variant="outline" size="md" icon={<Filter size={18} />}>
-              Filter
-            </Button>
-            <div className="flex border border-slate-300 rounded-lg overflow-hidden">
-              <button
-                className={`px-3 py-2 ${viewType === 'grid' ? 'bg-slate-100' : 'bg-white'}`}
-                onClick={() => setViewType('grid')}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-slate-600"
-                >
-                  <rect x="3" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="14" width="7" height="7"></rect>
-                  <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
-              </button>
-              <button
-                className={`px-3 py-2 ${viewType === 'list' ? 'bg-slate-100' : 'bg-white'}`}
-                onClick={() => setViewType('list')}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-slate-600"
-                >
-                  <line x1="8" y1="6" x2="21" y2="6"></line>
-                  <line x1="8" y1="12" x2="21" y2="12"></line>
-                  <line x1="8" y1="18" x2="21" y2="18"></line>
-                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                </svg>
-              </button>
-            </div>
           </div>
         </div>
-      </div>
+      </Card>
 
-      <Tabs tabs={tabs} />
+      <Tabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
 
-      {/* Performance Comparison Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {activeTab === 'overview' && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card>
+              <p className="text-slate-400 text-sm mb-2">Top Rated Leader</p>
+              <p className="text-2xl font-bold text-yellow-400">Vikram Reddy</p>
+              <p className="text-slate-500 text-xs mt-2">Rating: 4.5/5</p>
+            </Card>
+            <Card>
+              <p className="text-slate-400 text-sm mb-2">Highest Attendance</p>
+              <p className="text-2xl font-bold text-green-400">Vikram Reddy</p>
+              <p className="text-slate-500 text-xs mt-2">95%</p>
+            </Card>
+            <Card>
+              <p className="text-slate-400 text-sm mb-2">Average Rating</p>
+              <p className="text-2xl font-bold text-blue-400">4.0/5</p>
+              <p className="text-slate-500 text-xs mt-2">Across all leaders</p>
+            </Card>
+            <Card>
+              <p className="text-slate-400 text-sm mb-2">Most Active</p>
+              <p className="text-2xl font-bold text-purple-400">Vikram Reddy</p>
+              <p className="text-slate-500 text-xs mt-2">15 bills proposed</p>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {filteredLeaders.slice(0, 2).map((leader) => (
+              <Card key={leader.id}>
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-white">{leader.name}</h3>
+                    <p className="text-slate-400 text-sm">{leader.position}</p>
+                    <p className="text-slate-500 text-xs mt-1">
+                      <MapPin className="inline mr-1" size={12} />
+                      {leader.constituency}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <div className="inline-block bg-yellow-900/50 text-yellow-400 px-3 py-1 rounded-full text-sm font-semibold">
+                      ⭐ {leader.rating.toFixed(1)}/5
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3 mb-4">
+                  <div>
+                    <div className="flex justify-between mb-1">
+                      <span className="text-slate-400 text-sm">Attendance Rate</span>
+                      <span className="text-white font-semibold">{leader.attendanceRate}%</span>
+                    </div>
+                    <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                      <div className="h-full bg-green-500" style={{ width: `${leader.attendanceRate}%` }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between mb-1">
+                      <span className="text-slate-400 text-sm">Bills Passed</span>
+                      <span className="text-white font-semibold">{leader.billsPassed}/{leader.billsProposed}</span>
+                    </div>
+                    <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                      <div className="h-full bg-blue-500" style={{ width: `${(leader.billsPassed / leader.billsProposed) * 100}%` }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between mb-1">
+                      <span className="text-slate-400 text-sm">Promises Kept</span>
+                      <span className="text-white font-semibold">{leader.promisesKept}/{leader.promisesTotal}</span>
+                    </div>
+                    <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                      <div className="h-full bg-purple-500" style={{ width: `${(leader.promisesKept / leader.promisesTotal) * 100}%` }} />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-4 border-t border-slate-700">
+                  <Button
+                    variant="transparent"
+                    size="sm"
+                    className="flex-1"
+                    icon={<Download size={14} />}
+                    onClick={() => handleDownloadReport(leader.id)}
+                  >
+                    Download Report
+                  </Button>
+                  <Button variant="transparent" size="sm" icon={<Share2 size={14} />} />
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
+
+      {activeTab === 'comparison' && (
         <Card>
-          <p className="text-xs text-slate-600 font-medium">Avg Attendance Rate</p>
-          <p className="text-2xl font-bold text-slate-900 mt-2">88%</p>
-          <p className="text-xs text-green-600 font-medium mt-2 flex items-center">
-            <TrendingUp size={12} className="mr-1" /> +2.1% vs last quarter
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs text-slate-600 font-medium">Bills Passed</p>
-          <p className="text-2xl font-bold text-slate-900 mt-2">29</p>
-          <p className="text-xs text-blue-600 font-medium mt-2 flex items-center">
-            <Zap size={12} className="mr-1" /> 7.2 average per leader
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs text-slate-600 font-medium">Promise Fulfillment</p>
-          <p className="text-2xl font-bold text-slate-900 mt-2">67%</p>
-          <p className="text-xs text-purple-600 font-medium mt-2 flex items-center">
-            <CheckCircle2 size={12} className="mr-1" /> 30/45 promises kept
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs text-slate-600 font-medium">Avg Sentiment Score</p>
-          <p className="text-2xl font-bold text-slate-900 mt-2">70%</p>
-          <p className="text-xs text-orange-600 font-medium mt-2 flex items-center">
-            <Gauge size={12} className="mr-1" /> Community approval
-          </p>
-        </Card>
-      </div>
+          <h2 className="text-2xl font-bold text-white mb-6">Compare Leaders</h2>
+          <div className="mb-6">
+            <p className="text-slate-400 text-sm mb-3">Select up to 3 leaders to compare</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {leaders.map((leader) => (
+                <label key={leader.id} className="flex items-center p-3 bg-slate-800/50 rounded-lg hover:bg-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedLeaders.includes(leader.id)}
+                    onChange={(e) => {
+                      if (e.target.checked && selectedLeaders.length < 3) {
+                        setSelectedLeaders([...selectedLeaders, leader.id]);
+                      } else {
+                        setSelectedLeaders(selectedLeaders.filter(id => id !== leader.id));
+                      }
+                    }}
+                    className="mr-3"
+                  />
+                  <span className="text-white font-medium">{leader.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
 
-      {/* Leaders Grid/List */}
-      <div
-        className={
-          viewType === 'grid'
-            ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'
-            : 'space-y-4'
-        }
-      >
-        {sortedLeaders.map((leader) =>
-          viewType === 'grid' ? (
-            <LeaderGridCard key={leader.id} leader={leader} />
-          ) : (
-            <LeaderListItem key={leader.id} leader={leader} />
-          )
-        )}
-      </div>
+          {selectedLeaders.length >= 2 && (
+            <>
+              <Button className="w-full mb-6" onClick={handleCompare}>
+                <BarChart3 className="mr-2" size={18} />
+                Compare Selected Leaders
+              </Button>
 
-      {/* Performance Trends */}
-      <ChartCard title="Performance Trends (Last 6 Months)" icon={<TrendingUp size={20} />}>
-        <LineChart
-          label="Average Performance Score"
-          labels={['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6']}
-          data={[68, 70, 72, 75, 78, 82]}
-          borderColor="rgb(59, 130, 246)"
-          backgroundColor="rgba(59, 130, 246, 0.1)"
-        />
-      </ChartCard>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-700">
+                      <th className="text-left py-3 px-4 text-slate-400 font-semibold">Metric</th>
+                      {selectedLeaders.map(id => {
+                        const leader = leaders.find(l => l.id === id);
+                        return (
+                          <th key={id} className="text-left py-3 px-4 text-white font-semibold">
+                            {leader?.name}
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {['rating', 'attendanceRate', 'billsPassed', 'promisesKept'].map((metric) => (
+                      <tr key={metric} className="border-b border-slate-700/50">
+                        <td className="py-3 px-4 text-slate-400 font-medium capitalize">
+                          {metric === 'rating' ? 'Rating' : metric === 'attendanceRate' ? 'Attendance' : metric === 'billsPassed' ? 'Bills Passed' : 'Promises Kept'}
+                        </td>
+                        {selectedLeaders.map(id => {
+                          const leader = leaders.find(l => l.id === id);
+                          const value = (leader as any)[metric];
+                          return (
+                            <td key={id} className="py-3 px-4 text-white">
+                              {typeof value === 'number' ? (metric === 'rating' ? value.toFixed(1) : value) : value}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </Card>
+      )}
 
-      {/* Load More */}
-      <div className="flex justify-center">
-        <Button variant="outline">
-          Load More Leaders
-        </Button>
-      </div>
+      {activeTab === 'performance' && (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <h2 className="text-2xl font-bold text-white mb-6">Bills Proposed vs Passed</h2>
+              <div className="space-y-3">
+                {filteredLeaders.map((leader) => (
+                  <div key={leader.id} className="p-3 bg-slate-800/50 rounded-lg">
+                    <div className="flex justify-between mb-2">
+                      <span className="text-white font-medium">{leader.name}</span>
+                      <span className="text-slate-400">P: {leader.billsPassed}/{leader.billsProposed}</span>
+                    </div>
+                    <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                      <div className="h-full bg-gradient-to-r from-blue-500 to-cyan-500" style={{ width: `${(leader.billsPassed / leader.billsProposed) * 100}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card>
+              <h2 className="text-2xl font-bold text-white mb-6">Attendance Comparison</h2>
+              <div className="space-y-3">
+                {filteredLeaders.map((leader) => (
+                  <div key={leader.id} className="p-3 bg-slate-800/50 rounded-lg">
+                    <div className="flex justify-between mb-2">
+                      <span className="text-white font-medium">{leader.name}</span>
+                      <span className="text-slate-400">{leader.attendanceRate}%</span>
+                    </div>
+                    <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                      <div className="h-full bg-gradient-to-r from-green-500 to-emerald-500" style={{ width: `${leader.attendanceRate}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        </>
+      )}
+
+      {activeTab === 'comments' && (
+        <Card>
+          <h2 className="text-2xl font-bold text-white mb-6">Public Feedback & Comments</h2>
+          <div className="space-y-4">
+            {comments.map((comment) => {
+              const leader = leaders.find(l => l.id === comment.leaderId);
+              return (
+                <div key={comment.id} className="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <p className="text-white font-semibold">{comment.author}</p>
+                      <p className="text-slate-500 text-xs">on {leader?.name} • {comment.date}</p>
+                    </div>
+                    <div className="flex items-center space-x-1 bg-yellow-900/50 text-yellow-400 px-2 py-1 rounded text-sm">
+                      {'⭐'.repeat(comment.rating)}
+                    </div>
+                  </div>
+                  <p className="text-slate-300 mb-3">{comment.text}</p>
+                  <div className="flex items-center space-x-4 text-slate-500 text-sm">
+                    <button className="flex items-center hover:text-blue-400 transition-colors">
+                      <ThumbsUp size={14} className="mr-1" />
+                      {comment.likes}
+                    </button>
+                    <button className="flex items-center hover:text-red-400 transition-colors">
+                      <ThumbsDown size={14} className="mr-1" />
+                    </button>
+                    <button className="flex items-center hover:text-slate-300 transition-colors">
+                      <MessageSquare size={14} className="mr-1" />
+                      Reply
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
     </div>
   );
 };
