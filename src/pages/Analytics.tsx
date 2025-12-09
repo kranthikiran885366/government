@@ -5,7 +5,6 @@ import {
   Activity,
   AlertCircle,
   BarChart3,
-  PieChart,
   Calendar,
   Download,
   Filter,
