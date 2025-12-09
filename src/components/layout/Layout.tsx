@@ -32,6 +32,10 @@ const Layout: React.FC = () => {
     { path: '/report', label: 'Report', icon: <AlertTriangle size={18} /> },
     { path: '/schemes', label: 'Schemes', icon: <FileText size={18} /> },
     { path: '/community', label: 'Community', icon: <MessageSquareText size={18} /> },
+    { path: '/analytics', label: 'Analytics', icon: <TrendingUp size={18} /> },
+    { path: '/maps', label: 'Maps', icon: <Map size={18} /> },
+    { path: '/library', label: 'Library', icon: <Library size={18} /> },
+    { path: '/admin', label: 'Admin', icon: <Settings size={18} /> },
   ];
 
   const toggleMobileMenu = () => {
