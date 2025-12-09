@@ -18,7 +18,7 @@ import DataCard from '../components/ui/DataCard';
 import Button from '../components/ui/Button';
 import BarChart from '../components/charts/BarChart';
 import LineChart from '../components/charts/LineChart';
-import PieChart as PieChartComponent from '../components/charts/PieChart';
+import PieChart from '../components/charts/PieChart';
 import { useStore } from '../stores/useStore';
 
 const Analytics: React.FC = () => {
