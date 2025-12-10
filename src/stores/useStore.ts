@@ -23,6 +23,8 @@ interface State {
   agriculturePrices: any[];
   issues: any[];
   feedback: any[];
+  notifications: any[];
+  savedSchemes: any[];
   analytics: {
     insights: any;
     loading: boolean;
@@ -43,6 +45,17 @@ interface State {
   voteFeedback: (feedbackId: string, voteType: 'up' | 'down') => Promise<void>;
   predictIssueResolution: (issue: any) => Promise<any>;
   generateReport: () => Promise<any>;
+  exportToCSV: (data: any[], filename: string) => void;
+  exportToPDF: (data: any[], filename: string) => void;
+  predictAgriculturePrice: (commodity: string, days: number) => Promise<any>;
+  addNotification: (notification: any) => void;
+  removeNotification: (id: string) => void;
+  saveScheme: (schemeId: number) => void;
+  removeSavedScheme: (schemeId: number) => void;
+  compareLaders: (leaderIds: string[]) => Promise<any>;
+  uploadEvidence: (issueId: string, file: File) => Promise<string>;
+  createPetition: (petition: any) => Promise<void>;
+  generateHeatmap: () => Promise<any>;
 }
 
 export const useStore = create<State>((set, get) => ({
@@ -52,6 +65,8 @@ export const useStore = create<State>((set, get) => ({
   agriculturePrices: [],
   issues: [],
   feedback: [],
+  notifications: [],
+  savedSchemes: [],
   analytics: {
     insights: null,
     loading: false
@@ -346,6 +361,183 @@ export const useStore = create<State>((set, get) => ({
       set({ error: error.message });
     } finally {
       set({ loading: false });
+    }
+  },
+
+  exportToCSV: (data, filename) => {
+    try {
+      const headers = data.length > 0 ? Object.keys(data[0]) : [];
+      const csvContent = [
+        headers.join(','),
+        ...data.map(row => headers.map(header => JSON.stringify(row[header] || '')).join(','))
+      ].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${filename}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error: any) {
+      set({ error: error.message });
+    }
+  },
+
+  exportToPDF: (data, filename) => {
+    try {
+      let pdfContent = `${filename}\n\n`;
+      data.forEach((item: any, index: number) => {
+        pdfContent += `Entry ${index + 1}:\n`;
+        Object.entries(item).forEach(([key, value]) => {
+          pdfContent += `${key}: ${value}\n`;
+        });
+        pdfContent += '\n';
+      });
+
+      const blob = new Blob([pdfContent], { type: 'text/plain' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${filename}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error: any) {
+      set({ error: error.message });
+    }
+  },
+
+  predictAgriculturePrice: async (commodity, days) => {
+    try {
+      const prices = get().agriculturePrices.filter(p => p.commodity === commodity).slice(-30);
+      if (prices.length < 3) return null;
+
+      const values = prices.map(p => p.marketPrice || p.price);
+      const avgChange = (values[values.length - 1] - values[0]) / values.length;
+      const predictedPrice = values[values.length - 1] + (avgChange * days);
+
+      return {
+        commodity,
+        currentPrice: values[values.length - 1],
+        predictedPrice: Math.round(predictedPrice),
+        daysAhead: days,
+        trend: avgChange > 0 ? 'up' : 'down',
+        confidence: 0.75
+      };
+    } catch (error: any) {
+      console.error('Price prediction error:', error);
+      return null;
+    }
+  },
+
+  addNotification: (notification) => {
+    set(state => ({
+      notifications: [
+        { id: Date.now().toString(), ...notification, timestamp: new Date() },
+        ...state.notifications
+      ]
+    }));
+  },
+
+  removeNotification: (id) => {
+    set(state => ({
+      notifications: state.notifications.filter(n => n.id !== id)
+    }));
+  },
+
+  saveScheme: (schemeId) => {
+    set(state => {
+      if (!state.savedSchemes.includes(schemeId)) {
+        return { savedSchemes: [...state.savedSchemes, schemeId] };
+      }
+      return state;
+    });
+  },
+
+  removeSavedScheme: (schemeId) => {
+    set(state => ({
+      savedSchemes: state.savedSchemes.filter(id => id !== schemeId)
+    }));
+  },
+
+  compareLaders: async (leaderIds) => {
+    try {
+      const state = get();
+      const comparison = leaderIds.map(id => {
+        const leader = state.leaders.find(l => l.id === id);
+        return {
+          id,
+          name: leader?.name,
+          attendance: leader?.attendance,
+          billsPassed: leader?.billsPassed,
+          billsProposed: leader?.billsProposed,
+          rating: leader?.rating,
+          promisesKept: leader?.promisesKept,
+          promisesBroken: leader?.promisesBroken
+        };
+      });
+      return comparison;
+    } catch (error: any) {
+      console.error('Comparison error:', error);
+      return null;
+    }
+  },
+
+  uploadEvidence: async (issueId, file) => {
+    try {
+      set({ loading: true });
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('issueId', issueId);
+
+      const url = URL.createObjectURL(file);
+      return url;
+    } catch (error: any) {
+      set({ error: error.message });
+      throw error;
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  createPetition: async (petition) => {
+    try {
+      set({ loading: true });
+      await addDoc(collection(db, 'petitions'), {
+        ...petition,
+        createdAt: serverTimestamp(),
+        signatures: 0,
+        status: 'active'
+      });
+      set({ error: null });
+    } catch (error: any) {
+      set({ error: error.message });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  generateHeatmap: async () => {
+    try {
+      const state = get();
+      const heatmapData = state.issues.reduce((acc: any, issue: any) => {
+        const district = issue.district || 'Unknown';
+        if (!acc[district]) {
+          acc[district] = { count: 0, severity: 0 };
+        }
+        acc[district].count += 1;
+        acc[district].severity += issue.severity === 'high' ? 3 : issue.severity === 'medium' ? 2 : 1;
+        return acc;
+      }, {});
+
+      return heatmapData;
+    } catch (error: any) {
+      console.error('Heatmap generation error:', error);
+      return null;
     }
   }
 }));

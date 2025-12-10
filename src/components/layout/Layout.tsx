@@ -1,121 +1,137 @@
 import React, { useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
-import { 
-  BarChart3, Users, Sprout, AlertTriangle, 
-  FileText, MessageSquareText, LineChart, Menu, X, Home 
+import { useLocation, Link, Outlet } from 'react-router-dom';
+import {
+  BarChart3,
+  Users,
+  Sprout,
+  AlertTriangle,
+  FileText,
+  MessageSquareText,
+  Menu,
+  X,
+  Home,
+  Zap,
+  TrendingUp,
+  Map,
+  Settings,
+  Library,
+  Globe,
 } from 'lucide-react';
 import Logo from './Logo';
 import UserDropdown from './UserDropdown';
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
-
-const Layout: React.FC<LayoutProps> = ({ children }) => {
+const Layout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  
+
   const navItems = [
-    { path: '/', label: 'Dashboard', icon: <Home size={20} /> },
-    { path: '/spending', label: 'Government Spending', icon: <BarChart3 size={20} /> },
-    { path: '/leaders', label: 'Leader Performance', icon: <Users size={20} /> },
-    { path: '/agriculture', label: 'Agriculture Prices', icon: <Sprout size={20} /> },
-    { path: '/report', label: 'Report Issues', icon: <AlertTriangle size={20} /> },
-    { path: '/schemes', label: 'Scheme Details', icon: <FileText size={20} /> },
-    { path: '/community', label: 'Community Feedback', icon: <MessageSquareText size={20} /> },
+    { path: '/dashboard', label: 'Dashboard', icon: <Home size={18} /> },
+    { path: '/spending', label: 'Spending', icon: <BarChart3 size={18} /> },
+    { path: '/leaders', label: 'Leaders', icon: <Users size={18} /> },
+    { path: '/agriculture', label: 'Agriculture', icon: <Sprout size={18} /> },
+    { path: '/report', label: 'Report', icon: <AlertTriangle size={18} /> },
+    { path: '/schemes', label: 'Schemes', icon: <FileText size={18} /> },
+    { path: '/community', label: 'Community', icon: <MessageSquareText size={18} /> },
+    { path: '/analytics', label: 'Analytics', icon: <TrendingUp size={18} /> },
+    { path: '/maps', label: 'Maps', icon: <Map size={18} /> },
+    { path: '/library', label: 'Library', icon: <Library size={18} /> },
+    { path: '/admin', label: 'Admin', icon: <Settings size={18} /> },
   ];
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
+  const isActive = (path: string) => location.pathname === path;
+
   return (
-    <div className="flex h-screen bg-slate-50">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 bg-slate-800 text-white">
-        <div className="p-4 border-b border-slate-700">
-          <Logo />
-        </div>
-        <nav className="flex-1 overflow-y-auto py-4">
-          <ul className="space-y-1 px-2">
-            {navItems.map((item) => (
-              <li key={item.path}>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Animated Background Gradient */}
+      <div className="fixed inset-0 bg-gradient-to-br from-blue-600/10 via-purple-600/5 to-pink-600/10 pointer-events-none" />
+
+      {/* Modern Top Navigation Bar */}
+      <nav className="sticky top-0 z-50 backdrop-blur-xl bg-slate-900/70 border-b border-white/5 shadow-2xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <div className="flex items-center space-x-3 group">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all transform group-hover:scale-110">
+                <Zap size={24} className="text-white" />
+              </div>
+              <span className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                GovWatch
+              </span>
+            </div>
+
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex items-center space-x-1">
+              {navItems.map((item) => (
                 <Link
+                  key={item.path}
                   to={item.path}
-                  className={`flex items-center px-4 py-3 text-sm rounded-lg transition-colors ${
-                    location.pathname === item.path
-                      ? 'bg-slate-700 text-white'
-                      : 'text-slate-300 hover:bg-slate-700'
+                  className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-all duration-300 ${
+                    isActive(item.path)
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <span className="mr-3">{item.icon}</span>
-                  {item.label}
+                  {item.icon}
+                  <span className="text-sm font-medium">{item.label}</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="p-4 border-t border-slate-700">
-          <UserDropdown />
-        </div>
-      </aside>
+              ))}
+            </div>
 
-      {/* Mobile Header & Navigation */}
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <header className="bg-white shadow-sm z-10 lg:hidden">
-          <div className="px-4 py-3 flex items-center justify-between">
-            <div className="flex items-center">
-              <button 
+            {/* User Dropdown */}
+            <div className="flex items-center space-x-4">
+              <div className="hidden sm:block">
+                <UserDropdown />
+              </div>
+
+              {/* Mobile Menu Button */}
+              <button
                 onClick={toggleMobileMenu}
-                className="mr-2 text-slate-600 focus:outline-none"
+                className="md:hidden p-2 rounded-lg hover:bg-white/10 transition-colors text-slate-300 hover:text-white"
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
-              <Logo />
-            </div>
-            <UserDropdown />
-          </div>
-        </header>
-
-        {/* Mobile Menu */}
-        {isMobileMenuOpen && (
-          <div className="fixed inset-0 z-20 bg-slate-800 bg-opacity-95 lg:hidden overflow-y-auto">
-            <div className="p-4">
-              <button 
-                onClick={toggleMobileMenu}
-                className="mb-4 text-white focus:outline-none"
-              >
-                <X size={24} />
-              </button>
-              <nav>
-                <ul className="space-y-3">
-                  {navItems.map((item) => (
-                    <li key={item.path}>
-                      <Link
-                        to={item.path}
-                        onClick={toggleMobileMenu}
-                        className={`flex items-center px-4 py-3 text-sm rounded-lg transition-colors ${
-                          location.pathname === item.path
-                            ? 'bg-slate-700 text-white'
-                            : 'text-slate-300 hover:bg-slate-700'
-                        }`}
-                      >
-                        <span className="mr-3">{item.icon}</span>
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
             </div>
           </div>
-        )}
 
-        {/* Main Content */}
-        <main className="flex-1 overflow-y-auto bg-slate-50 p-4 md:p-6">
-          {children}
-        </main>
-      </div>
+          {/* Mobile Menu */}
+          {isMobileMenuOpen && (
+            <div className="md:hidden pb-4 border-t border-white/5">
+              <div className="space-y-2 pt-4">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
+                      isActive(item.path)
+                        ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white'
+                        : 'text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {item.icon}
+                    <span className="font-medium">{item.label}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </nav>
+
+      {/* Main Content with Padding */}
+      <main className="relative z-10 min-h-screen">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <Outlet />
+        </div>
+      </main>
+
+      {/* Decorative Floating Elements */}
+      <div className="fixed bottom-0 left-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl -z-10" />
+      <div className="fixed top-1/2 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl -z-10" />
     </div>
   );
 };
